@@ -1,0 +1,13 @@
+**/bin/
+**/obj/
+.vs/
+.idea/
+TestResults/
+.local/
+*.user
+*.log
+node_modules/
+appsettings.Local.json
+*.trx
+*.mdf
+*.ldf
