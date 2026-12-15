@@ -1,5 +1,6 @@
 export function h(tag, attributes = {}, ...children) {
   const node = document.createElement(tag);
+
   for (const [key, value] of Object.entries(attributes)) {
     if (value === null || value === undefined || value === false) continue;
     if (key === 'class') node.className = value;
@@ -11,8 +12,10 @@ export function h(tag, attributes = {}, ...children) {
   }
   for (const child of children.flat(Infinity))
     if (child !== null && child !== undefined && child !== false) node.append(child);
+
   return node;
 }
+
 const paths = {
   grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
   monitor: '<rect x="3" y="3" width="18" height="13" rx="2"/><path d="M8 21h8M12 16v5M3 12h18"/>',
@@ -47,14 +50,18 @@ const paths = {
   help: '<circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2-3 4M12 17h.01"/>',
   archive: '<rect x="3" y="3" width="18" height="5" rx="1"/><path d="M5 8v13h14V8M10 12h4"/>',
 };
+
 export function icon(name) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+
   svg.setAttribute('viewBox', '0 0 24 24');
   svg.setAttribute('class', 'icon');
   svg.setAttribute('aria-hidden', 'true');
   svg.innerHTML = paths[name] || paths.box; // Only trusted constant SVG paths; never user content.
+
   return svg;
 }
+
 export const labels = {
   Available: 'Disponível',
   InUse: 'Em uso',
@@ -87,9 +94,12 @@ export const labels = {
   Category: 'Categoria',
   Maintenance: 'Manutenção',
 };
+
 export const badge = (status) => h('span', { class: `badge ${status}` }, labels[status] || status);
+
 export const activeBadge = (active) =>
   h('span', { class: `badge ${active ? 'active' : 'inactive'}` }, active ? 'Ativo' : 'Inativo');
+
 export const date = (value) =>
   value
     ? new Intl.DateTimeFormat('pt-BR', {
@@ -97,14 +107,17 @@ export const date = (value) =>
         timeZone: 'America/Sao_Paulo',
       }).format(new Date(value.length === 10 ? `${value}T12:00:00Z` : value))
     : '—';
+
 export const datetime = (value) =>
   new Intl.DateTimeFormat('pt-BR', {
     dateStyle: 'short',
     timeStyle: 'short',
     timeZone: 'America/Sao_Paulo',
   }).format(new Date(value));
+
 export const money = (value) =>
   new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
+
 export function button(text, name, onClick, kind = '') {
   return h(
     'button',
@@ -113,6 +126,7 @@ export function button(text, name, onClick, kind = '') {
     text,
   );
 }
+
 export function iconButton(name, title, onClick) {
   return h(
     'button',
@@ -120,15 +134,18 @@ export function iconButton(name, title, onClick) {
     icon(name),
   );
 }
+
 export function toast(message, isError = false) {
   const node = h(
     'div',
     { class: `toast ${isError ? 'error' : ''}`, role: isError ? 'alert' : 'status' },
     message,
   );
+
   document.querySelector('#toasts').append(node);
   setTimeout(() => node.remove(), 6000);
 }
+
 export function empty(
   title = 'Nenhum registro por aqui',
   description = 'Os registros cadastrados aparecerão aqui.',
@@ -136,8 +153,10 @@ export function empty(
 ) {
   return h('div', { class: 'empty' }, icon(name), h('h3', {}, title), h('p', {}, description));
 }
+
 export const loading = () =>
   h('div', { class: 'loading', role: 'status' }, 'Carregando informações…');
+
 export function heading(title, subtitle, actions = []) {
   return h(
     'div',
@@ -152,6 +171,7 @@ export function heading(title, subtitle, actions = []) {
     h('div', { class: 'heading-actions' }, actions),
   );
 }
+
 export function panel(title, subtitle, content, action = null) {
   return h(
     'section',
@@ -165,6 +185,7 @@ export function panel(title, subtitle, content, action = null) {
     content,
   );
 }
+
 export function table(headers, rows) {
   return h(
     'div',
@@ -195,8 +216,10 @@ export function table(headers, rows) {
     ),
   );
 }
+
 export function pagination(result, change) {
   const pages = Math.max(1, Math.ceil(result.total / result.pageSize));
+
   return h(
     'div',
     { class: 'pagination' },
@@ -233,6 +256,7 @@ export function pagination(result, change) {
     ),
   );
 }
+
 export function inputField(
   name,
   label,
@@ -240,6 +264,7 @@ export function inputField(
   { type = 'text', required = true, choices, full = false, ...attrs } = {},
 ) {
   let input;
+
   if (choices)
     input = h(
       'select',
@@ -259,6 +284,7 @@ export function inputField(
       required: type === 'checkbox' ? false : required,
       ...attrs,
     });
+
   return h(
     'label',
     { class: `field ${full ? 'full' : ''} ${type === 'checkbox' ? 'checkbox' : ''}` },
@@ -267,6 +293,7 @@ export function inputField(
     type === 'checkbox' && label,
   );
 }
+
 export function dialog(title, content, footer = null) {
   const node = h(
     'dialog',
@@ -280,9 +307,11 @@ export function dialog(title, content, footer = null) {
     h('div', { class: 'dialog-body' }, content),
     footer,
   );
+
   node.addEventListener('click', (event) => {
     if (event.target === node) {
       const rect = node.getBoundingClientRect();
+
       if (
         event.clientX < rect.left ||
         event.clientX > rect.right ||
@@ -295,8 +324,10 @@ export function dialog(title, content, footer = null) {
   node.addEventListener('close', () => node.remove());
   document.body.append(node);
   node.showModal();
+
   return node;
 }
+
 export function formDialog(title, fields, submit, { submitText = 'Salvar alterações', hint } = {}) {
   const error = h('div', { class: 'error', role: 'alert', hidden: true });
   const form = h(
@@ -314,16 +345,21 @@ export function formDialog(title, fields, submit, { submitText = 'Salvar altera�
     button('Cancelar', null, () => modal.close()),
     save,
   );
+
   form.append(foot);
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     save.disabled = true;
     error.hidden = true;
+
     const data = Object.fromEntries(new FormData(form));
+
     for (const checkbox of form.querySelectorAll('[type=checkbox]'))
       data[checkbox.name] = checkbox.checked;
+
     try {
       await submit(data);
+
       modal.close();
     } catch (e) {
       error.textContent = e.message;
@@ -333,8 +369,10 @@ export function formDialog(title, fields, submit, { submitText = 'Salvar altera�
       save.disabled = false;
     }
   });
+
   return modal;
 }
+
 export function assetCell(asset, click) {
   return h(
     'div',
@@ -352,5 +390,6 @@ export function assetCell(asset, click) {
     ),
   );
 }
+
 export const linkAction = (text, hash) =>
   h('a', { class: 'link-btn', href: `#${hash}` }, text, icon('arrow'));

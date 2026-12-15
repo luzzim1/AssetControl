@@ -1,19 +1,46 @@
-import { api, setToken } from './api.js';
+import { api, resetCsrfToken } from './api.js';
 import { h, icon, inputField, labels, toast } from './ui.js';
+
 let current = null,
   expiryTimer;
+
 export const user = () => current;
+
 export const manager = () => current?.role === 'Administrator' || current?.role === 'Technician';
+
 export function clearSession() {
   current = null;
-  setToken(null);
+  resetCsrfToken();
   clearTimeout(expiryTimer);
 }
+
+export async function restoreSession() {
+  try {
+    const session = await api('auth/me');
+
+    current = session.user;
+    clearTimeout(expiryTimer);
+    expiryTimer = setTimeout(
+      () => window.dispatchEvent(new Event('session-expired')),
+      Math.max(0, new Date(session.expiresAt).getTime() - Date.now()),
+    );
+
+    return true;
+  } catch (error) {
+    if (error.status !== 401) throw error;
+
+    clearSession();
+    return false;
+  }
+}
+
 export async function logout() {
   await api('auth/logout', { method: 'POST' });
+
   clearSession();
   window.dispatchEvent(new Event('signed-out'));
 }
+
 export function brand() {
   return h(
     'a',
@@ -22,6 +49,7 @@ export function brand() {
     h('span', {}, 'Asset', h('span', {}, 'Control')),
   );
 }
+
 export function loginPage(message) {
   const error = h('div', { class: 'error', role: 'alert', hidden: !message }, message || '');
   const submit = h(
@@ -64,21 +92,21 @@ export function loginPage(message) {
       h('strong', {}, 'Solicite uma conta ao administrador de TI.'),
     ),
   );
+
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     submit.disabled = true;
     error.hidden = true;
+
     try {
-      const result = await api('auth/login', {
+      await api('auth/login', {
         method: 'POST',
         body: Object.fromEntries(new FormData(form)),
       });
-      setToken(result.accessToken);
-      current = result.user;
-      expiryTimer = setTimeout(
-        () => window.dispatchEvent(new Event('session-expired')),
-        Math.max(0, new Date(result.expiresAt).getTime() - Date.now()),
-      );
+
+      resetCsrfToken();
+      if (!(await restoreSession())) throw new Error('Não foi possível confirmar sua sessão. Entre novamente.');
+
       window.dispatchEvent(new Event('signed-in'));
     } catch (e) {
       error.textContent = e.message;
@@ -87,6 +115,7 @@ export function loginPage(message) {
       submit.disabled = false;
     }
   });
+
   return h(
     'div',
     { class: 'login-layout' },

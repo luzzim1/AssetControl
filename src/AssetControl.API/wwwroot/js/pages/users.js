@@ -16,6 +16,7 @@ import {
   toast,
   loading,
 } from '../ui.js';
+
 export async function usersPage() {
   let page = 1;
   const results = h('div');
@@ -28,6 +29,7 @@ export async function usersPage() {
     }),
     h('button', { class: 'btn primary', type: 'submit' }, icon('filter'), 'Filtrar'),
   );
+
   filters.addEventListener('submit', (event) => {
     event.preventDefault();
     page = 1;
@@ -36,6 +38,7 @@ export async function usersPage() {
   async function edit(record) {
     try {
       const employees = await options('employees');
+
       const fields = [
         inputField('name', 'Nome', record?.name, { maxlength: 160 }),
         inputField('email', 'E-mail de acesso', record?.email, {
@@ -57,6 +60,7 @@ export async function usersPage() {
           ],
         }),
       ];
+
       if (record)
         fields.push(inputField('isActive', 'Usuário ativo', record.isActive, { type: 'checkbox' }));
       else
@@ -77,7 +81,9 @@ export async function usersPage() {
             method: record ? 'PUT' : 'POST',
             body: { ...data, employeeId: data.employeeId || null, version: record?.version },
           });
+
           toast('Usuário salvo com sucesso.');
+
           await load();
         },
         {
@@ -91,10 +97,12 @@ export async function usersPage() {
   }
   async function load() {
     results.replaceChildren(loading());
+
     try {
       const result = await api(
         `users?${query({ ...Object.fromEntries(new FormData(filters)), page })}`,
       );
+
       results.replaceChildren(
         h(
           'section',
@@ -134,6 +142,7 @@ export async function usersPage() {
       results.replaceChildren(h('p', { class: 'error' }, e.message));
     }
   }
+
   const root = h(
     'div',
     {},
@@ -143,6 +152,8 @@ export async function usersPage() {
     filters,
     results,
   );
+
   await load();
+
   return root;
 }

@@ -14,8 +14,10 @@ import {
   labels,
 } from '../ui.js';
 import { user } from '../auth.js';
+
 export async function dashboardPage() {
   const d = await api('dashboard');
+
   const stat = (title, value, name, foot, primary = false) =>
     h(
       'article',
@@ -26,15 +28,19 @@ export async function dashboardPage() {
     );
   const colors = ['#4168df', '#9bafee', '#5ab79a', '#e9bd70', '#bbc5d7'];
   const shown = [...d.categories.slice(0, 4)];
+
   if (d.categories.length > 4)
     shown.push({
       name: 'Outras categorias',
       count: d.categories.slice(4).reduce((n, x) => n + x.count, 0),
     });
+
   let position = 0;
   const stops = shown.map((x, i) => {
     const start = position;
+
     position += (x.count / (d.total || 1)) * 100;
+
     return `${colors[i]} ${start}% ${position}%`;
   });
   const distribution = d.total
@@ -79,34 +85,32 @@ export async function dashboardPage() {
     ? h(
         'div',
         { class: 'bar-list' },
-        d.departments
-          .slice(0, 5)
-          .map((x) =>
+        d.departments.slice(0, 5).map((x) =>
+          h(
+            'div',
+            { class: 'bar-item' },
             h(
               'div',
-              { class: 'bar-item' },
+              { class: 'bar-label' },
+              h('span', {}, x.name),
               h(
-                'div',
-                { class: 'bar-label' },
-                h('span', {}, x.name),
-                h(
-                  'strong',
-                  {},
-                  x.count,
-                  ' ',
-                  h('span', { class: 'muted' }, `· ${Math.round((x.count / d.total) * 100)}%`),
-                ),
-              ),
-              h(
-                'div',
-                { class: 'bar-track' },
-                h('div', {
-                  class: 'bar-fill',
-                  style: `width:${(x.count / Math.max(...d.departments.map((y) => y.count))) * 100}%`,
-                }),
+                'strong',
+                {},
+                x.count,
+                ' ',
+                h('span', { class: 'muted' }, `· ${Math.round((x.count / d.total) * 100)}%`),
               ),
             ),
+            h(
+              'div',
+              { class: 'bar-track' },
+              h('div', {
+                class: 'bar-fill',
+                style: `width:${(x.count / Math.max(...d.departments.map((y) => y.count))) * 100}%`,
+              }),
+            ),
           ),
+        ),
       )
     : empty(
         'Departamentos em um só lugar',
@@ -150,6 +154,7 @@ export async function dashboardPage() {
       )
     : empty('Tudo em dia', 'Não há equipamentos com manutenção aberta.', 'checkcircle');
   const first = user().name.split(' ')[0];
+
   return h(
     'div',
     {},

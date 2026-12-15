@@ -1,14 +1,30 @@
-// Access token exists only in this module's memory. Reloading requires another login.
-let token = null;
-export const setToken = (value) => {
-  token = value;
+// Only the CSRF request token is available to JavaScript. The JWT stays in an HttpOnly cookie.
+let csrfRequest = null;
+
+export const resetCsrfToken = () => {
+  csrfRequest = null;
 };
-export const hasToken = () => Boolean(token);
+
+async function csrfToken() {
+  csrfRequest ??= api('auth/csrf');
+
+  try {
+    return (await csrfRequest).requestToken;
+  } catch (error) {
+    resetCsrfToken();
+    throw error;
+  }
+}
+
 export async function api(path, { method = 'GET', body, signal } = {}) {
   const headers = { Accept: 'application/json' };
-  if (token) headers.Authorization = `Bearer ${token}`;
+
+  if (!['GET', 'HEAD', 'OPTIONS'].includes(method.toUpperCase()))
+    headers['X-CSRF-TOKEN'] = await csrfToken();
   if (body !== undefined) headers['Content-Type'] = 'application/json';
+
   let response;
+
   try {
     response = await fetch(`/api/${path}`, {
       method,
@@ -24,12 +40,15 @@ export async function api(path, { method = 'GET', body, signal } = {}) {
       'Não foi possível conectar ao servidor. Verifique sua conexão e tente novamente.',
     );
   }
+
   if (!response.ok) {
-    if (response.status === 401 && token) {
-      token = null;
+    if (response.status === 401 && !['auth/login', 'auth/me'].includes(path)) {
+      resetCsrfToken();
       window.dispatchEvent(new Event('session-expired'));
     }
+
     const problem = await response.json().catch(() => null);
+
     const validation = problem?.errors ? Object.values(problem.errors).flat().join(' ') : '';
     const message =
       response.status === 401
@@ -39,24 +58,33 @@ export async function api(path, { method = 'GET', body, signal } = {}) {
           : validation ||
             problem?.title ||
             `Não foi possível concluir a operação (${response.status}).`;
-    throw new Error(message);
+
+    const error = new Error(message);
+    error.status = response.status;
+
+    throw error;
   }
+
   return response.status === 204 ? null : response.json();
 }
+
 export function query(values = {}) {
   return new URLSearchParams(
     Object.entries(values).filter(([, v]) => v !== '' && v !== null && v !== undefined),
   ).toString();
 }
+
 // Load every page for selection controls, instead of silently truncating them at 100 records.
 export async function options(resource, extra = {}) {
   const items = [];
   let page = 1,
     result;
+
   do {
     result = await api(`${resource}?${query({ ...extra, page, pageSize: 100 })}`);
     items.push(...result.items);
     page++;
   } while (result.items.length && items.length < result.total);
+
   return items;
 }

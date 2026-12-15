@@ -28,12 +28,14 @@ export async function assetForm(asset, refresh) {
       options('categories'),
       options('departments'),
     ]);
+
     const available = (rows) => [
       { id: '', name: 'Selecione…' },
       ...rows.filter(
         (x) => x.isActive || x.id === asset?.categoryId || x.id === asset?.departmentId,
       ),
     ];
+
     if (!categories.some((x) => x.isActive) || !departments.some((x) => x.isActive)) {
       dialog(
         'Prepare seu inventário',
@@ -43,6 +45,7 @@ export async function assetForm(asset, refresh) {
           'Antes de cadastrar um equipamento, cadastre pelo menos uma categoria e um departamento ativos nos menus laterais.',
         ),
       );
+
       return;
     }
     formDialog(
@@ -99,7 +102,9 @@ export async function assetForm(asset, refresh) {
             version: asset?.version,
           },
         });
+
         toast(asset ? 'Equipamento atualizado.' : 'Equipamento cadastrado.');
+
         await refresh();
       },
       {
@@ -113,6 +118,7 @@ export async function assetForm(asset, refresh) {
     toast(e.message, true);
   }
 }
+
 export async function maintenanceForm(asset, refresh) {
   const open = (target) =>
     formDialog(
@@ -136,7 +142,9 @@ export async function maintenanceForm(asset, refresh) {
           method: 'POST',
           body: { ...data, assetId: target.id, version: target.version },
         });
+
         toast('Manutenção aberta.');
+
         await refresh();
       },
       {
@@ -144,21 +152,29 @@ export async function maintenanceForm(asset, refresh) {
         hint: 'Durante a manutenção, o equipamento fica indisponível para novas entregas. A associação atual é preservada.',
       },
     );
+
   if (asset) return open(asset);
   // Search is server-side; this selector can reach assets outside the first page.
+
   const results = h('div');
   const search = inputField('search', 'Busque por nome ou patrimônio', '', { required: false });
   const modal = dialog('Selecionar equipamento para manutenção', h('div', {}, search, results));
   let sequence = 0;
+
   async function find() {
     const generation = ++sequence;
+
     results.replaceChildren(loading());
+
     try {
       const page = await api(
         `assets?${query({ search: search.querySelector('input').value, pageSize: 20 })}`,
       );
+
       if (generation !== sequence || !modal.open) return;
+
       const rows = page.items.filter((x) => x.status !== 'Retired' && x.status !== 'InMaintenance');
+
       results.replaceChildren(
         rows.length
           ? h(
@@ -177,16 +193,21 @@ export async function maintenanceForm(asset, refresh) {
       if (generation === sequence) results.replaceChildren(h('p', { class: 'error' }, e.message));
     }
   }
+
   let timer;
+
   search.addEventListener('input', () => {
     clearTimeout(timer);
     timer = setTimeout(find, 300);
   });
+
   await find();
 }
+
 async function operationForm(asset, operation, refresh) {
   try {
     let fields = [];
+
     if (operation === 'assignments')
       fields.push(
         inputField('employeeId', 'Colaborador responsável', '', {
@@ -220,12 +241,14 @@ async function operationForm(asset, operation, refresh) {
         { type: 'textarea', required: operation === 'retire', full: true },
       ),
     );
+
     const titles = {
       assignments: 'Entregar equipamento',
       returns: 'Registrar devolução',
       transfers: 'Transferir equipamento',
       retire: 'Confirmar baixa patrimonial',
     };
+
     formDialog(
       titles[operation],
       fields,
@@ -234,7 +257,9 @@ async function operationForm(asset, operation, refresh) {
           method: 'POST',
           body: { ...data, version: asset.version },
         });
+
         toast('Operação registrada com sucesso.');
+
         await refresh();
       },
       {
@@ -249,9 +274,11 @@ async function operationForm(asset, operation, refresh) {
     toast(e.message, true);
   }
 }
+
 export async function assetDetails(id, refresh) {
   try {
     const asset = await api(`assets/${id}`);
+
     const data = [
       ['Patrimônio', asset.code],
       ['Situação', badge(asset.status)],
@@ -276,8 +303,10 @@ export async function assetDetails(id, refresh) {
     const modal = dialog(asset.name, content);
     const update = async () => {
       modal.close();
+
       await refresh();
     };
+
     if (manager() && asset.status !== 'Retired') {
       content.append(
         h(
@@ -296,16 +325,21 @@ export async function assetDetails(id, refresh) {
         ),
       );
     }
+
     const history = h(
       'div',
       { class: 'history' },
       h('h3', {}, 'Histórico de movimentações'),
       loading(),
     );
+
     content.append(history);
+
     let page = 1;
+
     async function loadHistory() {
       const result = await api(`assets/${id}/movements?${query({ page, pageSize: 5 })}`);
+
       history.replaceChildren(
         h('h3', {}, 'Histórico de movimentações'),
         result.total
@@ -336,6 +370,7 @@ export async function assetDetails(id, refresh) {
         result.total > 5 &&
           pagination(result, async (value) => {
             page = value;
+
             try {
               await loadHistory();
             } catch (e) {
@@ -344,11 +379,13 @@ export async function assetDetails(id, refresh) {
           }),
       );
     }
+
     await loadHistory();
   } catch (e) {
     toast(e.message, true);
   }
 }
+
 export async function assetsPage(params = new URLSearchParams()) {
   const root = h('div');
   const results = h('div');
@@ -387,16 +424,21 @@ export async function assetsPage(params = new URLSearchParams()) {
     status,
     h('button', { type: 'submit', class: 'btn primary' }, icon('filter'), 'Filtrar'),
   );
+
   filter.addEventListener('submit', (event) => {
     event.preventDefault();
     page = 1;
     load();
   });
+
   const load = async () => {
     results.replaceChildren(loading());
+
     try {
       const values = Object.fromEntries(new FormData(filter));
+
       const result = await api(`assets?${query({ ...values, page })}`);
+
       results.replaceChildren(
         h(
           'section',
@@ -449,6 +491,7 @@ export async function assetsPage(params = new URLSearchParams()) {
       results.replaceChildren(h('div', { class: 'error', role: 'alert' }, e.message));
     }
   };
+
   root.append(
     heading(
       manager() ? 'Equipamentos' : 'Meus equipamentos',
@@ -458,7 +501,10 @@ export async function assetsPage(params = new URLSearchParams()) {
     filter,
     results,
   );
+
   await load();
+
   if (params.has('new') && manager()) await assetForm(null, load);
+
   return root;
 }

@@ -17,6 +17,7 @@ import {
   toast,
   loading,
 } from '../ui.js';
+
 const configuration = {
   categories: {
     title: 'Categorias',
@@ -37,6 +38,7 @@ const configuration = {
     name: 'people',
   },
 };
+
 export async function directoryPage(resource) {
   const config = configuration[resource],
     isEmployee = resource === 'employees';
@@ -61,6 +63,7 @@ export async function directoryPage(resource) {
     active,
     h('button', { class: 'btn primary', type: 'submit' }, icon('filter'), 'Filtrar'),
   );
+
   filters.addEventListener('submit', (event) => {
     event.preventDefault();
     page = 1;
@@ -72,6 +75,7 @@ export async function directoryPage(resource) {
       const fields = [
         inputField('name', 'Nome', record?.name, { maxlength: 160, full: !isEmployee }),
       ];
+
       if (isEmployee)
         fields.push(
           inputField('email', 'E-mail corporativo', record?.email, {
@@ -107,7 +111,9 @@ export async function directoryPage(resource) {
             method: record ? 'PUT' : 'POST',
             body: { ...data, version: record?.version },
           });
+
           toast('Registro salvo com sucesso.');
+
           await load();
         },
         {
@@ -123,11 +129,13 @@ export async function directoryPage(resource) {
     const body = h('div', {}, loading());
     const modal = dialog(`Equipamentos · ${record.name}`, body);
     let assetPage = 1;
+
     async function get() {
       try {
         const result = await api(
           `assets?${query({ [isEmployee ? 'employeeId' : 'departmentId']: record.id, page: assetPage, pageSize: 5 })}`,
         );
+
         if (!modal.open) return;
         body.replaceChildren(
           result.total
@@ -149,14 +157,17 @@ export async function directoryPage(resource) {
         body.replaceChildren(h('p', { class: 'error' }, e.message));
       }
     }
+
     await get();
   }
   async function load() {
     results.replaceChildren(loading());
+
     try {
       const result = await api(
         `${resource}?${query({ ...Object.fromEntries(new FormData(filters)), page })}`,
       );
+
       results.replaceChildren(
         h(
           'section',
@@ -180,6 +191,7 @@ export async function directoryPage(resource) {
                       iconButton('monitor', 'Consultar equipamentos', () => equipment(x)),
                     iconButton('edit', `Editar ${x.name}`, () => edit(x)),
                   );
+
                   return isEmployee
                     ? [
                         h(
@@ -222,6 +234,7 @@ export async function directoryPage(resource) {
       results.replaceChildren(h('p', { class: 'error' }, e.message));
     }
   }
+
   const root = h(
     'div',
     {},
@@ -231,6 +244,8 @@ export async function directoryPage(resource) {
     filters,
     results,
   );
+
   await load();
+
   return root;
 }

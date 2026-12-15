@@ -18,6 +18,7 @@ import {
   toast,
   loading,
 } from '../ui.js';
+
 export async function operationsPage(resource) {
   const maintenance = resource === 'maintenances',
     audit = resource === 'audit-logs';
@@ -47,6 +48,7 @@ export async function operationsPage(resource) {
     maintenance && openOnly,
     h('button', { class: 'btn primary', type: 'submit' }, icon('filter'), 'Filtrar'),
   );
+
   filters.addEventListener('submit', (event) => {
     event.preventDefault();
     page = 1;
@@ -84,7 +86,9 @@ export async function operationsPage(resource) {
             version: record.assetVersion,
           },
         });
+
         toast(cancel ? 'Manutenção cancelada.' : 'Manutenção concluída.');
+
         await load();
       },
       {
@@ -95,11 +99,14 @@ export async function operationsPage(resource) {
   }
   async function load() {
     results.replaceChildren(loading());
+
     try {
       const result = await api(
         `${resource}?${query({ ...Object.fromEntries(new FormData(filters)), page })}`,
       );
+
       let headers, rows;
+
       if (maintenance) {
         headers = [
           'Equipamento',
@@ -215,6 +222,7 @@ export async function operationsPage(resource) {
       results.replaceChildren(h('p', { class: 'error' }, e.message));
     }
   }
+
   const root = h(
     'div',
     {},
@@ -235,6 +243,8 @@ export async function operationsPage(resource) {
     filters,
     results,
   );
+
   await load();
+
   return root;
 }
