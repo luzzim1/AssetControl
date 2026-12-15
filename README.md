@@ -2,7 +2,7 @@
 
 Gestão de ativos de TI com C#, ASP.NET Core e SQL Server. Um projeto de portfólio e estudo com regras de negócio explícitas, segurança no servidor e uma interface em português feita com HTML, CSS e JavaScript nativo.
 
-**Estado da entrega:** código implementado e compilação validada. A homologação completa permanece pendente: o Controle de Aplicativos do Windows deste ambiente bloqueou assemblies locais e o executável da API (`0x800711C7`). O esquema SQL foi validado separadamente em SQL Server; a execução das migrations pelo EF, os testes HTTP e as telas autenticadas ainda precisam ser executados em um ambiente que permita carregar os binários. Consulte [o relatório real de validação](docs/VALIDATION.md).
+**Escopo: portfólio público de código-fonte, sem implantação em produção.** As correções de segurança foram incorporadas ao histórico preservado. Na preparação da publicação, passaram o restore com auditoria, build Release, 32 testes unitários, cinco testes auxiliares de autenticação e a análise dos nove módulos JavaScript. A auditoria anterior aprovou também 22 integrações SQL e sete grupos no Chrome; estes não foram repetidos na publicação. O parecer é apto com ressalvas no escopo validado, sem segredos reais ou binários identificados no conjunto público. Consulte o [relatório](docs/SECURITY-AUDIT.md), a [matriz](docs/SECURITY-CHECKLIST.md) e a [política de segurança](SECURITY.md).
 
 ## O problema
 
@@ -44,6 +44,7 @@ Domain não depende dos demais projetos; Application depende de Domain; Infrastr
 ## Pré-requisitos
 
 - SDK .NET 10; `global.json` permite o SDK 10.0.401 e feature bands compatíveis mais recentes.
+- Para executar localmente, use versões atualizadas e suportadas dos runtimes .NET e ASP.NET Core. Na revisão de 14/12/2026, o patch corrigido da linha 10 é **10.0.16**; consulte os [downloads oficiais](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) para patches posteriores. Atualizar pacotes ou selecionar um SDK em `global.json` não atualiza o runtime instalado. Nenhum runtime ou instalador acompanha o código-fonte.
 - Instância SQL Server acessível. SQL Server Express ou Developer atende ao desenvolvimento.
 - Uma identidade de migração com permissão de criar o banco novo/DDL e outra identidade limitada para execução.
 - Certificado HTTPS local: `dotnet dev-certs https --trust` (execute você mesmo se o sistema solicitar confiança).
@@ -51,6 +52,8 @@ Domain não depende dos demais projetos; Application depende de Domain; Infrastr
 - `sqlcmd` é opcional para os checks SQL independentes.
 
 ## Configuração local
+
+Consulte o [guia genérico de execução por F5 e configuração local](docs/LOCAL-DEVELOPMENT.md). Cada colaborador deve preparar seu próprio ambiente e seus User Secrets.
 
 Execute na raiz do repositório:
 
@@ -69,7 +72,7 @@ dotnet ef database update --project src/AssetControl.Infrastructure --startup-pr
 Remove-Item Env:ConnectionStrings__Default
 ```
 
-**Antes de aplicar:** a primeira checagem precisa informar que não existem mudanças pendentes. O snapshot inicial ainda não pôde ser homologado neste host devido ao bloqueio de carregamento. Não ignore essa checagem nem desabilite avisos de migrations. `TrustServerCertificate=True` é uma concessão para SQL local; use certificado confiável e `False` nos demais ambientes.
+**Antes de aplicar:** a primeira checagem precisa informar que não existem mudanças pendentes. Essa checagem passou na auditoria, mas deve ser repetida após alterações no modelo. Não ignore essa checagem nem desabilite avisos de migrations. `TrustServerCertificate=True` é uma concessão para SQL local; use certificado confiável e `False` nos demais ambientes.
 
 Configure a identidade de execução limitada usando [runtime-permissions.sql](scripts/runtime-permissions.sql), após revisão pelo operador SQL. O script só define permissões dentro do banco selecionado; não cria logins, não contém senhas e não é executado automaticamente. Não use `sa`, `sysadmin` ou `db_owner` na aplicação.
 
@@ -99,7 +102,7 @@ dotnet run --project src/AssetControl.API --launch-profile https
 
 Abra [https://localhost:7178](https://localhost:7178). Swagger fica em [https://localhost:7178/swagger](https://localhost:7178/swagger) somente em Development. Use o perfil HTTPS; HTTP é redirecionado. Frontend e API são servidos na mesma origem.
 
-Ao entrar pela primeira vez, cadastre departamentos e categorias, depois colaboradores e equipamentos. Abra a ficha de um equipamento para entregar, devolver, transferir, abrir manutenção ou dar baixa. O perfil Colaborador vê somente equipamentos com associação ativa ao seu vínculo. Após recarregar a página, entre novamente: tokens ficam apenas em memória.
+Ao entrar pela primeira vez, cadastre departamentos e categorias, depois colaboradores e equipamentos. Abra a ficha de um equipamento para entregar, devolver, transferir, abrir manutenção ou dar baixa. O perfil Colaborador vê somente equipamentos com associação ativa ao seu vínculo. O reload preserva a sessão até a expiração do JWT: o cookie HttpOnly é enviado automaticamente e `/api/auth/me` restaura a conta. Não há renovação automática ou refresh token.
 
 ## Testes
 
@@ -122,16 +125,20 @@ Verificação SQL independente, que **não substitui** os testes de migrations e
 
 ## API e decisões
 
-Exemplo de sessão PowerShell sem persistência de token em disco:
+Exemplo de sessão PowerShell com cookie e CSRF, sem imprimir ou persistir o JWT em disco:
 
 ```powershell
 $credential = Get-Credential -Message 'Conta do AssetControl'
 $body = @{ email = $credential.UserName; password = $credential.GetNetworkCredential().Password } | ConvertTo-Json
-$session = Invoke-RestMethod https://localhost:7178/api/auth/login -Method Post -ContentType application/json -Body $body
-$headers = @{ Authorization = "Bearer $($session.accessToken)" }
-Invoke-RestMethod https://localhost:7178/api/assets -Headers $headers
-Invoke-RestMethod https://localhost:7178/api/auth/logout -Method Post -Headers $headers
-$session = $null; $headers = $null; $body = $null
+$csrf = Invoke-RestMethod https://localhost:7178/api/auth/csrf -SessionVariable browserSession
+$headers = @{ 'X-CSRF-TOKEN' = $csrf.requestToken }
+$session = Invoke-RestMethod https://localhost:7178/api/auth/login -WebSession $browserSession -Method Post -ContentType application/json -Body $body -Headers $headers
+Invoke-RestMethod https://localhost:7178/api/auth/me -WebSession $browserSession
+Invoke-RestMethod https://localhost:7178/api/assets -WebSession $browserSession
+$csrf = Invoke-RestMethod https://localhost:7178/api/auth/csrf -WebSession $browserSession
+$headers = @{ 'X-CSRF-TOKEN' = $csrf.requestToken }
+$null = Invoke-RestMethod https://localhost:7178/api/auth/logout -WebSession $browserSession -Method Post -Headers $headers
+$session = $null; $browserSession = $null; $headers = $null; $body = $null; $credential = $null; $csrf = $null
 ```
 
 Versões de registros são Base64 de `rowversion`, devolvidas pela API e obrigatórias em alterações. Envie a versão da última leitura. Uma versão antiga retorna 409; leia de novo antes de decidir repetir a alteração. Consulte os contratos em [API](docs/API.md).

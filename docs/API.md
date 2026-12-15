@@ -1,6 +1,10 @@
 # API REST
 
-Base: `/api`, JSON, mesma origem do frontend. Swagger em `/swagger` no ambiente Development. Login é o único endpoint público. Não há cadastro público ou DELETE de patrimônio/histórico.
+Base: `/api`, JSON, mesma origem do frontend. Swagger em `/swagger` no ambiente Development. Login e obtenção de CSRF são públicos. Não há cadastro público ou DELETE de patrimônio/histórico.
+
+Autenticação usa JWT em cookie `__Host-AssetControl.Session` (HttpOnly, Secure, SameSite=Strict). O JSON nunca devolve JWT. Antes de POST/PUT/PATCH/DELETE, obtenha `requestToken` em `GET /api/auth/csrf` e envie `X-CSRF-TOKEN`, mantendo os cookies da mesma sessão HTTPS. Obtenha outro request token após login/logout, pois ele é vinculado à identidade autenticada. Ausência ou falha de CSRF retorna 400; ausência de autenticação em recurso protegido retorna 401.
+
+No Swagger, execute `GET auth/csrf`, copie somente `requestToken` para o parâmetro `X-CSRF-TOKEN` de login e execute o login. O navegador recebe o cookie HttpOnly automaticamente. Execute novamente `GET auth/csrf` após autenticar e use o novo request token nas escritas. Não copie o JWT: o frontend usa somente cookie. A compatibilidade nativa Bearer é preservada no servidor para clientes existentes, sem devolver JWT no JSON e sem dispensar CSRF nas escritas.
 
 ## Convenções
 
@@ -17,8 +21,9 @@ Base: `/api`, JSON, mesma origem do frontend. Swagger em `/swagger` no ambiente 
 
 | Método / rota | Perfil | Resultado |
 |---|---|---|
-| POST auth/login | Público, limitado | Token, expiração e usuário |
-| GET auth/me | Autenticado | Conta atual |
+| GET auth/csrf | Público | `{ requestToken }` e cookie antiforgery |
+| POST auth/login | Público, limitado, exige CSRF | Cookie HttpOnly e JSON `{ expiresAt, user }` |
+| GET auth/me | Autenticado | `{ expiresAt, user }`; mesma expiração original, sem renovação |
 | POST auth/logout | Autenticado | 204 e revogação de todas as sessões |
 | PUT auth/password | Autenticado | 204 e revogação de todas as sessões |
 | GET assets / assets/{id} | Autenticado | Página / ficha; Colaborador limitado ao vínculo |

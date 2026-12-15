@@ -236,7 +236,7 @@ Leia na ordem. Para cada tópico, localize o arquivo, explique o fluxo em voz al
 
 **Na prática:** login usa CheckPasswordAsync e emite token HS256 de 15 minutos. JwtBearer verifica emissor, audiência, algoritmo, assinatura e tempo. O stamp é verificado no SQL em cada requisição.
 
-**Alternativa:** cookies de sessão seriam apropriados para muitas aplicações na mesma origem, mas o requisito deste projeto exige JWT. Identity API bearer tokens proprietários não substituem o JWT implementado aqui.
+**Transporte:** o JWT continua assinado e validado por JwtBearer, mas viaja em cookie HttpOnly/Secure/Strict. Cookie é o transporte; JWT é o formato da credencial. A API configura OnMessageReceived e CSRF nativo; Identity continua responsável pelas contas e senhas.
 
 **Exercício:** altere um caractere de um token de teste e confirme 401; nunca envie tokens reais a decodificadores públicos.
 
@@ -262,7 +262,7 @@ Leia na ordem. Para cada tópico, localize o arquivo, explique o fluxo em voz al
 
 **Local:** `API/wwwroot/js/api.js`, funções api, query e options.
 
-**Na prática:** api serializa JSON, aplica timeout, verifica response.ok e lê Problem Details; options percorre páginas para não truncar seletores em 100 registros. O token é privado ao módulo.
+**Na prática:** api serializa JSON, aplica timeout, verifica response.ok e lê Problem Details; options percorre páginas para não truncar seletores em 100 registros. O JWT não chega ao JavaScript. As escritas incluem o request token CSRF em memória; no carregamento, `/api/auth/me` restaura usuário e expiração.
 
 **Alternativa:** Axios ou armazenamento em localStorage; não são necessários para esta stack e a persistência do token aumentaria o risco em XSS.
 

@@ -40,7 +40,7 @@ Identity usa transações explícitas no gateway quando uma operação envolve m
 
 `Program.cs`: tratamento de exceções → status codes → HSTS em produção → redirecionamento HTTPS → cabeçalhos → estáticos → roteamento → limite de tentativas → autenticação → autorização → Controllers/filtros MVC. Swagger só em Development.
 
-Os serviços de aplicação, repositories, contexto EF e usuário atual têm lifetime scoped, coerente com uma requisição. O cliente HTTP do browser fica em um módulo compartilhado; o token é uma variável privada desse módulo.
+Os serviços de aplicação, repositories, contexto EF e usuário atual têm lifetime scoped, coerente com uma requisição. O cliente HTTP do browser usa cookies da mesma origem e guarda apenas o request token CSRF em memória. O JWT permanece no cookie HttpOnly. A API adapta o resultado interno de login para `{ expiresAt, user }` e escreve o cookie; Application e Domain não dependem de cookies ou antiforgery.
 
 ## Decisões e alternativas
 
