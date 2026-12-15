@@ -96,3 +96,43 @@ Categoria/departamento: `name`, `description`, `isActive`, `version` na edição
 | 500 | Falha inesperada, sem detalhes internos no corpo |
 
 Erros de validação usam `ValidationProblemDetails`. O handler global retorna `ProblemDetails` com `status`, `title`, `instance` e `traceId`; stack traces não são enviados. O tratamento padrão de status do ASP.NET cobre desafios 401/403. Não dependa do texto exato das mensagens para lógica de negócio.
+
+## Exemplo operacional: sessão PowerShell
+
+Execute somente contra sua instância local autorizada, depois de configurar o banco e provisionar a conta conforme [LOCAL-DEVELOPMENT.md](LOCAL-DEVELOPMENT.md). Use HTTPS com certificado confiável. Este exemplo não lê nem grava o JWT diretamente: a sessão HTTP mantém os cookies e cada escrita envia o request token antiforgery.
+
+Não execute o exemplo em um terminal com transcrição compartilhada de dados de autenticação. Não imprima cookies, cabeçalhos de sessão, senhas ou o corpo de login.
+
+```powershell
+$credential = Get-Credential -Message 'Conta do AssetControl'
+$browserSession = $null
+$body = $null
+$headers = $null
+$csrf = $null
+
+try {
+    $body = @{
+        email = $credential.UserName
+        password = $credential.GetNetworkCredential().Password
+    } | ConvertTo-Json
+
+    $csrf = Invoke-RestMethod https://localhost:7178/api/auth/csrf -SessionVariable browserSession
+    $headers = @{ 'X-CSRF-TOKEN' = $csrf.requestToken }
+    $null = Invoke-RestMethod https://localhost:7178/api/auth/login -WebSession $browserSession -Method Post -ContentType application/json -Body $body -Headers $headers
+
+    Invoke-RestMethod https://localhost:7178/api/auth/me -WebSession $browserSession
+    Invoke-RestMethod https://localhost:7178/api/assets -WebSession $browserSession
+
+    $csrf = Invoke-RestMethod https://localhost:7178/api/auth/csrf -WebSession $browserSession
+    $headers = @{ 'X-CSRF-TOKEN' = $csrf.requestToken }
+    $null = Invoke-RestMethod https://localhost:7178/api/auth/logout -WebSession $browserSession -Method Post -Headers $headers
+} finally {
+    $body = $null
+    $credential = $null
+    $browserSession = $null
+    $headers = $null
+    $csrf = $null
+}
+```
+
+O request token é obtido novamente após o login porque a identidade mudou. Limpar referências ao terminar reduz sua retenção no script, mas não garante apagar imediatamente todos os dados da memória do processo. Não exporte a sessão nem seus cookies para arquivos.

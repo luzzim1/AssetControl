@@ -1,161 +1,182 @@
 # AssetControl
 
-Gestão de ativos de TI com C#, ASP.NET Core e SQL Server. Um projeto de portfólio e estudo com regras de negócio explícitas, segurança no servidor e uma interface em português feita com HTML, CSS e JavaScript nativo.
+![C#](https://img.shields.io/badge/C%23-512BD4?logo=dotnet&logoColor=white)
+![.NET 10](https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white)
+![ASP.NET Core](https://img.shields.io/badge/ASP.NET_Core-10-512BD4)
+![SQL Server](https://img.shields.io/badge/SQL_Server-CC2927)
+![JavaScript](https://img.shields.io/badge/JavaScript-ES_Modules-F7DF1E?logo=javascript&logoColor=black)
+![xUnit](https://img.shields.io/badge/xUnit-testes-5C2D91)
 
-**Escopo: portfólio público de código-fonte, sem implantação em produção.** As correções de segurança foram incorporadas ao histórico preservado. Na preparação da publicação, passaram o restore com auditoria, build Release, 32 testes unitários, cinco testes auxiliares de autenticação e a análise dos nove módulos JavaScript. A auditoria anterior aprovou também 22 integrações SQL e sete grupos no Chrome; estes não foram repetidos na publicação. O parecer é apto com ressalvas no escopo validado, sem segredos reais ou binários identificados no conjunto público. Consulte o [relatório](docs/SECURITY-AUDIT.md), a [matriz](docs/SECURITY-CHECKLIST.md) e a [política de segurança](SECURITY.md).
+Sistema de gestão de ativos de TI desenvolvido com C#, ASP.NET Core e SQL Server. Centraliza o cadastro de equipamentos, o vínculo com colaboradores e o histórico de movimentações e manutenções.
 
-## O problema
+O projeto trata um problema comum no controle patrimonial por planilhas: identificar onde um equipamento está, quem é responsável por ele e quais operações ocorreram ao longo de seu ciclo de vida. Entregas, devoluções, transferências e baixas preservam esse histórico.
 
-Planilhas isoladas perdem o vínculo entre equipamento, departamento e responsável. O AssetControl registra o patrimônio, entrega e devolução, transferências, atendimento de manutenção e o operador de cada mudança, preservando o histórico.
+**Projeto de portfólio profissional, publicado como código-fonte. Não há implantação em produção prevista ou homologada.**
 
-## Funcionalidades implementadas no código
+## Demonstração
 
-- Login com Identity/JWT, consulta da conta, alteração de senha e logout com revogação de sessões.
-- Administração de usuários, três perfis e vínculo explícito com colaboradores.
-- Equipamentos com filtros, paginação, edição e baixa patrimonial.
-- Categorias, departamentos e colaboradores com ativação/desativação.
-- Entregas, devoluções e transferências com histórico e transação.
-- Abertura, conclusão e cancelamento de manutenção, custos e técnico responsável.
-- Dashboard consultado no banco e auditoria sem endpoints de alteração.
-- Frontend responsivo: sidebar, tabelas, formulários em modais, ficha de equipamento, mensagens e estados vazios.
+As screenshots reais ainda serão adicionadas. A [pasta de capturas](docs/screenshots/README.md) contém os nomes previstos, o enquadramento de cada tela e as orientações para proteger os dados exibidos.
 
-Não há registros demonstrativos, cadastro público, serviços pagos, frameworks de frontend, contêineres ou infraestrutura distribuída. O inventário inicial fica vazio.
+| Tela | Conteúdo a demonstrar |
+|---|---|
+| Dashboard | Indicadores do inventário e distribuições por categoria e departamento |
+| Equipamentos | Listagem, filtros, situação e identificação patrimonial |
+| Colaboradores | Cadastro, departamento e situação dos colaboradores |
+| Ficha de equipamento | Dados do ativo, responsável, ações e histórico |
+| Movimentações | Entregas, devoluções, transferências e baixas registradas |
+| Manutenções | Atendimentos, situação, técnico e custos |
 
-## Stack e estrutura
+Não há imagens de exemplo ou links para arquivos que ainda não existem.
 
-.NET 10, ASP.NET Core Controllers, EF Core/SQL Server, ASP.NET Core Identity, JWT Bearer, Swashbuckle, xUnit. Frontend com ES Modules, Fetch e async/await.
+## Funcionalidades
 
-```text
-AssetControl.sln
-src/
-  AssetControl.Domain/          entidades, invariantes e transições
-  AssetControl.Application/     contratos, DTOs e casos de uso
-  AssetControl.Infrastructure/  SQL Server, EF, migrations, Identity, JWT
-  AssetControl.API/             Controllers, pipeline, frontend em wwwroot
-tests/
-  AssetControl.UnitTests/       domínio, permissões e serviços
-  AssetControl.IntegrationTests/ SQL Server exclusivo e WebApplicationFactory
-scripts/                       configuração e verificações locais
-docs/                          arquitetura, segurança e trilha de estudo
+| Módulo | Recursos implementados |
+|---|---|
+| Dashboard | Totais por situação, valor de aquisição do inventário e distribuições por categoria e departamento |
+| Equipamentos | Cadastro, edição, pesquisa, filtros, paginação, ficha detalhada e baixa patrimonial |
+| Colaboradores | Cadastro, edição, vínculo com departamento e ativação/desativação |
+| Categorias e departamentos | Organização do inventário, edição e ativação/desativação dos cadastros |
+| Movimentações | Entrega, devolução e transferência de equipamentos, com responsável pela operação e histórico |
+| Manutenções | Abertura preventiva/corretiva, conclusão, cancelamento, técnico responsável e custos |
+| Usuários e acesso | Administração de contas, perfis Administrador/Técnico/Colaborador, alteração de senha e logout |
+| Auditoria | Consulta administrativa de operações, autor, entidade e data, sem endpoints de edição do histórico |
+
+O perfil Colaborador consulta somente os equipamentos associados ao seu vínculo ativo. Administrador e Técnico operam o patrimônio; a administração de usuários e a auditoria são restritas ao Administrador. O inventário inicial é vazio e não existe cadastro público de contas.
+
+## Stack tecnológica
+
+| Tecnologia | Finalidade |
+|---|---|
+| C# e .NET 10 | Domínio, serviços de aplicação e backend |
+| ASP.NET Core Controllers | Endpoints REST, autorização, injeção de dependência e pipeline HTTP |
+| Entity Framework Core 10 | Consultas, mapeamentos, migrations e persistência |
+| SQL Server | Dados relacionais, transações, constraints, índices filtrados e `rowversion` |
+| ASP.NET Core Identity | Contas, perfis, hashes de senha e bloqueio por tentativas inválidas |
+| JWT Bearer | Validação de tokens assinados, expiração e identidade da sessão |
+| HTML, CSS e JavaScript nativo | Interface responsiva, ES Modules, Fetch e navegação no navegador |
+| Swashbuckle / OpenAPI | Documentação interativa da API em Development |
+| xUnit e WebApplicationFactory | Testes unitários e integração HTTP com SQL Server real |
+
+## Arquitetura
+
+A solução segue Clean Architecture, com regras de domínio independentes das tecnologias de persistência e HTTP.
+
+| Camada | Responsabilidade |
+|---|---|
+| **Domain** | Entidades, invariantes e transições do ciclo de vida dos ativos. Sem dependências externas ou referências a outros projetos. |
+| **Application** | Casos de uso, validações de contexto, DTOs e contratos de serviços e repositories. Depende somente de Domain. |
+| **Infrastructure** | Implementações dos contratos, EF Core, SQL Server, migrations, Identity e emissão/validação JWT. |
+| **API** | Controllers, autorização HTTP, tratamento de erros, composição das dependências e frontend estático em `wwwroot`. |
+
+As setas abaixo representam as referências **diretas de compilação**, conferidas nos arquivos `.csproj` dos quatro projetos:
+
+```mermaid
+flowchart LR
+    API["AssetControl.API"] --> Infrastructure["AssetControl.Infrastructure"]
+    Infrastructure --> Application["AssetControl.Application"]
+    Application --> Domain["AssetControl.Domain"]
 ```
 
-Domain não depende dos demais projetos; Application depende de Domain; Infrastructure implementa os contratos de Application; API compõe as dependências e publica HTTP. Veja [ARCHITECTURE](docs/ARCHITECTURE.md).
+A API referencia Infrastructure para compor os serviços; os tipos de Application e Domain também ficam disponíveis por referências transitivas. O fluxo de uma requisição é diferente do diagrama de dependências: Controllers chamam serviços de Application, que usam contratos de repositories implementados em Infrastructure. Os detalhes estão em [Arquitetura](docs/ARCHITECTURE.md).
 
-## Pré-requisitos
+## Diferenciais técnicos
 
-- SDK .NET 10; `global.json` permite o SDK 10.0.401 e feature bands compatíveis mais recentes.
-- Para executar localmente, use versões atualizadas e suportadas dos runtimes .NET e ASP.NET Core. Na revisão de 14/12/2026, o patch corrigido da linha 10 é **10.0.16**; consulte os [downloads oficiais](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) para patches posteriores. Atualizar pacotes ou selecionar um SDK em `global.json` não atualiza o runtime instalado. Nenhum runtime ou instalador acompanha o código-fonte.
-- Instância SQL Server acessível. SQL Server Express ou Developer atende ao desenvolvimento.
-- Uma identidade de migração com permissão de criar o banco novo/DDL e outra identidade limitada para execução.
-- Certificado HTTPS local: `dotnet dev-certs https --trust` (execute você mesmo se o sistema solicitar confiança).
-- Node.js é opcional, necessário apenas para a checagem sintática do JavaScript.
-- `sqlcmd` é opcional para os checks SQL independentes.
+| Decisão | Aplicação no projeto |
+|---|---|
+| Clean Architecture | Mantém regras de negócio separadas de HTTP, Identity e persistência. |
+| Encapsulamento e invariantes | Métodos de domínio controlam entrega, devolução, manutenção e baixa; o cliente não define livremente o estado de um ativo. |
+| Injeção de dependência | A composição ocorre na API, com serviços, repositories e contexto EF no escopo da requisição. |
+| Repositories específicos | Contratos para ativos, diretórios e histórico expressam as consultas necessárias a cada caso de uso. |
+| Transações de banco | Escritas patrimoniais usam uma fronteira transacional que protege validações e evita persistência parcial. |
+| Concorrência com `rowversion` | Versões de registros e índices únicos protegem atualizações e associações simultâneas; conflitos retornam HTTP 409. |
+| ASP.NET Core Identity | Usa os mecanismos nativos de hash de senha, perfis e lockout, sem implementação própria de criptografia. |
+| Autenticação JWT | Valida assinatura, emissor, audiência e validade antes de aceitar a identidade da requisição. |
+| Security Stamp | Logout, alteração de senha e mudanças de acesso revogam sessões antigas na próxima requisição. |
+| Cookies HttpOnly | O JWT permanece em cookie Secure/SameSite=Strict, sem retorno ao JavaScript ou armazenamento em localStorage/sessionStorage. |
+| Proteção CSRF | Antiforgery nativo valida o cabeçalho das escritas, inclusive login e logout. |
+| Rate Limiting | O login limita tentativas por IP, complementando o bloqueio de conta do Identity. |
+| Auditoria de operações | Alterações e eventos de auditoria são persistidos juntos; movimentações e auditoria não podem ser editadas ou apagadas pelo contexto. |
+| Testes relacionais reais | A integração verifica HTTP, autorização, concorrência e estado final do SQL Server em bancos exclusivos e descartáveis. |
 
-## Configuração local
+## Segurança e qualidade
 
-Consulte o [guia genérico de execução por F5 e configuração local](docs/LOCAL-DEVELOPMENT.md). Cada colaborador deve preparar seu próprio ambiente e seus User Secrets.
+As evidências têm dois momentos distintos, ambos registrados em 14/12/2026:
 
-Execute na raiz do repositório:
+| Verificação | Auditoria anterior | Preparação da publicação |
+|---|---|---|
+| Build Release | Aprovado, sem avisos ou erros | Repetido e aprovado, sem avisos ou erros |
+| Testes unitários | 32 aprovados | 32 aprovados novamente |
+| Integração com SQL Server | 22 aprovados, sem testes ignorados | Não repetida |
+| Navegador real | Sete grupos de cenários aprovados no Chrome | Não repetidos |
+| JavaScript | Cinco testes auxiliares e nove módulos analisados | Verificações repetidas e aprovadas |
+| Dependências e publicação | Auditoria NuGet, revisão de segredos, histórico e artefatos | Restore com auditoria estrita e guard de publicação aprovados |
+
+Os testes auxiliares de JavaScript usam Fetch e timers simulados; não substituem os testes de navegador ou SQL. A auditoria também verificou autorização por perfil e recurso, cookies, CSRF, revogação, XSS, concorrência e rollback.
+
+O parecer é **apto com ressalvas para publicação do código-fonte**, dentro do escopo validado. Isso não constitui certificação de segurança ou aprovação para produção. O runtime local antigo não foi atualizado e não é distribuído pelo repositório; o xUnit v2 possui recomendação de manutenção. Resultados remotos de CI não são presumidos a partir da presença de um workflow.
+
+- [Relatório da auditoria](docs/SECURITY-AUDIT.md)
+- [Matriz de verificações e limitações](docs/SECURITY-CHECKLIST.md)
+- [Política de segurança e comunicação de vulnerabilidades](SECURITY.md)
+
+## Execução local
+
+### Pré-requisitos
+
+- SDK .NET 10 compatível com `global.json`, que define `10.0.401` com `rollForward: latestFeature`.
+- Runtimes .NET e ASP.NET Core atualizados e suportados. Na auditoria de 14/12/2026, o patch corrigido da linha 10 é **10.0.16**; consulte os [downloads oficiais Microsoft](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) para patches posteriores. Escolher um SDK não atualiza o runtime instalado.
+- SQL Server de desenvolvimento, banco exclusivo do projeto e identidades separadas para migrations e execução.
+- Certificado HTTPS de desenvolvimento confiável. Não ignore falhas de validação TLS.
+- Node.js somente para as verificações auxiliares de JavaScript e publicação; `sqlcmd` é opcional para a verificação independente do esquema.
+
+### Passos essenciais
 
 ```powershell
+git clone https://github.com/luzzim1/AssetControl.git
+cd AssetControl
 dotnet restore
 dotnet tool restore
 dotnet build
 ```
 
-Crie um banco **novo e exclusivo** chamado `AssetControl`, ou escolha outro nome dedicado. Não aponte estes comandos para bases existentes de terceiros. Configure uma conexão de migração somente no processo do terminal:
+Antes de iniciar a API, siga o [guia de desenvolvimento local](docs/LOCAL-DEVELOPMENT.md) para criar o banco, aplicar migrations, configurar User Secrets e provisionar o primeiro administrador. A aplicação não cria o banco nem o administrador automaticamente ao iniciar.
 
-```powershell
-$env:ConnectionStrings__Default = 'Server=localhost;Database=AssetControl;Integrated Security=True;Encrypt=True;TrustServerCertificate=True'
-dotnet ef migrations has-pending-model-changes --project src/AssetControl.Infrastructure --startup-project src/AssetControl.API
-dotnet ef database update --project src/AssetControl.Infrastructure --startup-project src/AssetControl.API
-Remove-Item Env:ConnectionStrings__Default
-```
-
-**Antes de aplicar:** a primeira checagem precisa informar que não existem mudanças pendentes. Essa checagem passou na auditoria, mas deve ser repetida após alterações no modelo. Não ignore essa checagem nem desabilite avisos de migrations. `TrustServerCertificate=True` é uma concessão para SQL local; use certificado confiável e `False` nos demais ambientes.
-
-Configure a identidade de execução limitada usando [runtime-permissions.sql](scripts/runtime-permissions.sql), após revisão pelo operador SQL. O script só define permissões dentro do banco selecionado; não cria logins, não contém senhas e não é executado automaticamente. Não use `sa`, `sysadmin` ou `db_owner` na aplicação.
-
-Grave conexão de execução e chave aleatória em User Secrets:
-
-```powershell
-./scripts/Configure-Secrets.ps1
-```
-
-O script lê a conexão de maneira oculta e envia JSON pela entrada padrão ao CLI. Secrets ficam fora do repositório. Eles não são criptografia de cofre: proteja a conta do sistema operacional. Em outros ambientes use `ConnectionStrings__Default`, `Jwt__SigningKey`, `Jwt__Issuer` e `Jwt__Audience` pelo mecanismo de secrets da hospedagem.
-
-## Primeiro administrador
-
-Depois das migrations e dos secrets, execute:
-
-```powershell
-./scripts/Provision-Administrator.ps1
-```
-
-Informe nome, e-mail e uma senha própria. A senha precisa ter no mínimo 12 caracteres, maiúscula, minúscula, número e símbolo. O comando lê a senha de maneira oculta, passa os dados apenas ao processo filho e limpa as variáveis ao terminar. O provisionamento recusa um segundo administrador inicial, cria os três perfis e usa transação serializável. Contas seguintes são criadas por um administrador autenticado, no módulo Usuários.
-
-## Executar
+Com a configuração concluída:
 
 ```powershell
 dotnet run --project src/AssetControl.API --launch-profile https
 ```
 
-Abra [https://localhost:7178](https://localhost:7178). Swagger fica em [https://localhost:7178/swagger](https://localhost:7178/swagger) somente em Development. Use o perfil HTTPS; HTTP é redirecionado. Frontend e API são servidos na mesma origem.
+Acesse [https://localhost:7178](https://localhost:7178) e entre com a conta provisionada. No Visual Studio, abra `AssetControl.sln`, defina `AssetControl.API` como projeto de inicialização, selecione o perfil **https** e pressione **F5**. Swagger está disponível em `/swagger` somente em Development.
 
-Ao entrar pela primeira vez, cadastre departamentos e categorias, depois colaboradores e equipamentos. Abra a ficha de um equipamento para entregar, devolver, transferir, abrir manutenção ou dar baixa. O perfil Colaborador vê somente equipamentos com associação ativa ao seu vínculo. O reload preserva a sessão até a expiração do JWT: o cookie HttpOnly é enviado automaticamente e `/api/auth/me` restaura a conta. Não há renovação automática ou refresh token.
+Frontend e API usam a mesma origem. O reload restaura a sessão por `/api/auth/me` até a expiração original do JWT. Nunca versione connection strings com credenciais, senhas ou chaves; não use uma conta SQL administrativa no runtime da aplicação. Migrations e testes devem usar apenas bancos autorizados.
 
-## Testes
+## Documentação técnica
 
-```powershell
-dotnet test tests/AssetControl.UnitTests
-$env:ASSETCONTROL_TEST_SQL = 'Server=localhost;Integrated Security=True;Encrypt=True;TrustServerCertificate=True'
-dotnet test tests/AssetControl.IntegrationTests
-Remove-Item Env:ASSETCONTROL_TEST_SQL
-node --experimental-vm-modules scripts/check-javascript.cjs
-dotnet list AssetControl.sln package --vulnerable --include-transitive
-```
-
-Os testes de integração ignoram o catálogo informado e criam `AssetControl_Tests_<GUID>`. Recusam reutilizar uma base e removem somente a base que criaram. Sem `ASSETCONTROL_TEST_SQL`, testes relacionais são explicitamente ignorados. A conexão precisa de permissão para criar e remover essa base descartável. Não há EF InMemory ou substituição do SQL Server.
-
-Verificação SQL independente, que **não substitui** os testes de migrations e API:
-
-```powershell
-./scripts/Verify-SqlSchema.ps1 -Server localhost
-```
-
-## API e decisões
-
-Exemplo de sessão PowerShell com cookie e CSRF, sem imprimir ou persistir o JWT em disco:
-
-```powershell
-$credential = Get-Credential -Message 'Conta do AssetControl'
-$body = @{ email = $credential.UserName; password = $credential.GetNetworkCredential().Password } | ConvertTo-Json
-$csrf = Invoke-RestMethod https://localhost:7178/api/auth/csrf -SessionVariable browserSession
-$headers = @{ 'X-CSRF-TOKEN' = $csrf.requestToken }
-$session = Invoke-RestMethod https://localhost:7178/api/auth/login -WebSession $browserSession -Method Post -ContentType application/json -Body $body -Headers $headers
-Invoke-RestMethod https://localhost:7178/api/auth/me -WebSession $browserSession
-Invoke-RestMethod https://localhost:7178/api/assets -WebSession $browserSession
-$csrf = Invoke-RestMethod https://localhost:7178/api/auth/csrf -WebSession $browserSession
-$headers = @{ 'X-CSRF-TOKEN' = $csrf.requestToken }
-$null = Invoke-RestMethod https://localhost:7178/api/auth/logout -WebSession $browserSession -Method Post -Headers $headers
-$session = $null; $browserSession = $null; $headers = $null; $body = $null; $credential = $null; $csrf = $null
-```
-
-Versões de registros são Base64 de `rowversion`, devolvidas pela API e obrigatórias em alterações. Envie a versão da última leitura. Uma versão antiga retorna 409; leia de novo antes de decidir repetir a alteração. Consulte os contratos em [API](docs/API.md).
-
-Optou-se por services explícitos e repositories específicos. EF já oferece transações de SaveChanges; não existe Generic Repository, Unit of Work adicional, MediatR, AutoMapper, CQRS ou Event Sourcing. Um filtro transacional mantém leituras de validação protegidas até o commit das escritas de patrimônio. Identity coordena suas próprias transações. JWT dura 15 minutos, sem refresh token. Logout e mudança de senha invalidam todas as sessões do usuário via security stamp verificado no servidor.
-
-## Documentação e estudo
-
-1. [Regras de negócio](docs/BUSINESS-RULES.md) e entidades de Domain.
-2. [Arquitetura](docs/ARCHITECTURE.md) e services de Application.
-3. [Banco](docs/DATABASE.md) e repositories de Infrastructure.
-4. [Autenticação](docs/AUTHENTICATION.md), [segurança](docs/SECURITY.md) e Controllers.
-5. [Trilha de estudo com exercícios](docs/STUDY-GUIDE.md).
-6. [Perguntas e respostas para entrevistas](docs/INTERVIEW-GUIDE.md).
-
-CSV, fornecedores, garantias, relatório de custo por departamento e auditoria de campos detalhada estão deliberadamente fora do escopo inicial. Os desafios e critérios de aceitação estão no guia de estudo.
+| Finalidade | Documento |
+|---|---|
+| Arquitetura e decisões | [Camadas, dependências e fluxo de execução](docs/ARCHITECTURE.md) |
+| Regras de negócio | [Estados, invariantes e operações patrimoniais](docs/BUSINESS-RULES.md) |
+| Banco de dados | [Modelo relacional, índices, constraints e migrations](docs/DATABASE.md) |
+| API | [Rotas, contratos, permissões e exemplos operacionais](docs/API.md) |
+| Autenticação | [JWT, cookies, CSRF e revogação](docs/AUTHENTICATION.md) |
+| Segurança | [Controles](docs/SECURITY.md), [auditoria](docs/SECURITY-AUDIT.md), [checklist](docs/SECURITY-CHECKLIST.md) e [política](SECURITY.md) |
+| Desenvolvimento local | [Configuração SQL, secrets, provisionamento e F5](docs/LOCAL-DEVELOPMENT.md) |
+| Testes | [Como executar as verificações](docs/TESTING.md) e [resultados e cronologia](docs/VALIDATION.md) |
+| Guia de estudos | [Trilha e exercícios](docs/STUDY-GUIDE.md) e [preparação para entrevistas](docs/INTERVIEW-GUIDE.md) |
 
 ## Limitações conhecidas
 
-O bloqueio do Windows impede homologar migrations, autenticação em execução, testes de integração e fluxos autenticados neste host. Não foi alterada nenhuma política de segurança. A tela de login foi inspecionada em desktop e 390 px; as demais telas dependem da homologação da API. Não há upload de fotos, importação, exportação ou notificações externas. Os índices de chave composta padrão do Identity emitem avisos de tamanho máximo no SQL Server; as identidades internas são GUIDs em texto e os provedores externos de login não são expostos. Veja [VALIDATION](docs/VALIDATION.md) para resultados e próximos passos verificáveis.
+- O bloqueio `0x800711C7` do Controle de Aplicativos do Windows foi registrado nas etapas iniciais de 09/12/2026. As execuções posteriores de 14/12 aprovaram as integrações SQL e os testes de navegador. A descrição antiga de um bloqueio permanente estava desatualizada; esses resultados não comprovam nem pressupõem alteração de políticas do Windows. Consulte a [cronologia de validação](docs/VALIDATION.md).
+- O runtime local anterior ao patch de segurança continua como requisito pendente do ambiente de execução. Não é distribuído pelo Git e não foi declarado corrigido.
+- Não há refresh token: após a expiração é necessário novo login. O rate limit atual é por IP e processo, sem coordenação entre instâncias.
+- Não foram executados testes agressivos de carga, pentest externo ou homologação de produção. A auditoria não representa cobertura integral de ASVS.
+- Não há upload de fotos, importação, exportação CSV/PDF, fornecedores, garantias ou notificações externas. A auditoria registra operações, sem um diff detalhado de todos os campos alterados.
+- As chaves compostas padrão do Identity têm avisos de tamanho máximo documentados para SQL Server. Os IDs internos são GUIDs em texto; login externo não é exposto. A manutenção do xUnit v2 está registrada no relatório de segurança.
+- As seis screenshots reais da seção de demonstração ainda precisam ser fornecidas.
+
+## Autor
+
+**Gabriel Luzzim Barbosa Vidal**
+
+[GitHub](https://github.com/luzzim1) · [LinkedIn](https://www.linkedin.com/in/gabriel-luzzim/)

@@ -1,5 +1,15 @@
 # Implementation plan
 
+## Portfolio README reformulation — 2026-12-14
+
+- Scope is documentation only: no application source/dependency/environment changes or license. After reviewing the README reformulation, the user explicitly authorized its commit and push to the existing GitHub repository on main; no force push or history rewrite.
+- Checked production ProjectReference entries: API -> Infrastructure -> Application -> Domain, with no extra direct edges. Corrected the architecture guide and README diagrams to show direct compilation references rather than transitive type availability.
+- Reframed the README around purpose, real modules, stack, technical decisions, local startup, grouped documentation and the author's supplied public profiles. Static technology badges carry no pipeline/coverage claims.
+- Prepared docs/screenshots/README.md for six real screenshots; no images generated, copied from private evidence or linked before they exist. The current binary publication guard also blocks images, so future screenshot inclusion requires a separately reviewed narrow allowance; the guard remains unchanged.
+- Moved detailed testing commands to docs/TESTING.md; kept SQL/migrations/provisioning in the local guide and moved the cookie/CSRF operational example to docs/API.md. No documented operational command is executed by this task.
+- Reconciled stale Windows-blocker wording with available evidence: 09/12 attempts were blocked, while later 14/12 TRX prove 32 unit/22 SQL integration passes without skips and seven Chrome groups passed. Publication repeated build/unit/JS checks, not SQL/browser. No security-policy change is inferred and the runtime patch requirement remains.
+- Validation completed: 35 relative links resolve; both Mermaid diagrams match the three direct csproj edges; all six technology badges returned HTTP 200/SVG; publication canaries/history passed for 111 candidates with zero findings; git diff --check passed. Only Markdown files changed, HEAD remains ddeafa0 and the index is unchanged. No functional tests or operational examples were rerun for these text changes.
+
 ## Authorized GitHub publication — 2026-12-14
 
 - User authorized final preparation, Conventional Commits and push to https://github.com/luzzim1/AssetControl.git using main, preserving existing history. No license, new functionality, administrative changes, SQL operations or runtime installation.

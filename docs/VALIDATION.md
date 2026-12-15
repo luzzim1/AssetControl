@@ -1,22 +1,30 @@
 # Validação e relatório da entrega
 
-Registro da sessão iniciada em 08/12/2026, horário de São Paulo. Este documento distingue código implementado, verificações executadas e homologação pendente.
+Registro da sessão iniciada em 08/12/2026, horário de São Paulo. Este documento distingue verificações executadas, bloqueios históricos e limitações que permanecem. Os resultados posteriores não são atribuídos retroativamente às tentativas impedidas.
 
 ## Resultado atual — auditoria de 14/12/2026
+
+| Etapa | Evidência disponível | Interpretação |
+|---|---|---|
+| Etapas iniciais, incluindo 09/12/2026 | FileLoadException 0x800711C7 e fixtures impedidos de iniciar | Houve bloqueio real; testes não executados não foram aprovados |
+| Auditoria posterior, 14/12/2026 | TRX finais com 32 unitários e 22 integrações aprovados, sem skips; sete grupos Chrome aprovados; modelo EF sem diferenças | Execução posterior comprovada, incluindo migrations em SQL Server exclusivo |
+| Preparação da publicação | Restore auditado/build, 32 unitários, cinco testes auxiliares e nove módulos JavaScript aprovados | Integrações SQL e navegador não foram repetidos nessa etapa |
+
+A inconsistência do README anterior era temporal: um bloqueio inicial continuava descrito como permanente apesar das execuções posteriores. Os registros não permitem concluir que políticas do Windows foram alteradas; a revisão documental não altera o ambiente nem reexecuta esses testes. O runtime local anterior ao patch continua uma ressalva separada.
 
 Na entrega autorizada para GitHub, o restore com auditoria estrita, build Release, 32 testes unitários, cinco testes auxiliares de autenticação e análise dos nove módulos JavaScript passaram. As correções foram incorporadas a commits Conventional Commits, com autoria existente verificada e main preservando o histórico original. Nenhum teste SQL/navegador foi repetido nessa entrega e nenhuma licença foi adicionada. O push é realizado após o guard do HEAD final; configuração de CI não equivale a execução remota aprovada.
 
 Os bloqueios de execução descritos nas seções históricas abaixo não impediram esta auditoria. O estado inicial tinha build Release sem avisos/erros, 31 unitários aprovados e duas falhas entre dez integrações. Após correções localizadas: build aprovado, 32 unitários e 22 integrações SQL aprovados, sem skips; sete grupos reais de Chrome aprovados, além dos cinco testes auxiliares JavaScript.
 
-NuGet Audit dos pacotes corrigidos não apontou vulnerabilidades resolvidas. A instalação compartilhada de runtime ainda requer patch e não foi atualizada. Foram revisados diretório/histórico/candidatos à publicação, adicionados regressões e guard de publicação e preparados arquivos de CI com validação local. Não houve push, reescrita Git ou mudança global de segurança.
+Na auditoria, o NuGet Audit não apontou vulnerabilidades conhecidas nos pacotes resolvidos após as correções. Foram revisados diretório/histórico/candidatos à publicação, adicionados testes de regressão e guard de publicação e preparados arquivos de CI com validação local. Essa etapa não realizou push, reescrita Git ou mudança global de segurança. O runtime local antigo não foi atualizado por ela.
 
-O escopo final foi limitado à publicação de código-fonte de portfólio, sem implantação. A revisão final repetiu a varredura de arquivos/histórico, a inspeção de binários e o NuGet Audit direto/transitivo; não repetiu build, testes SQL ou navegador e não atualizou o runtime local. Nenhum binário/runtime foi identificado no conjunto público ou nos blobs Git examinados.
+Uma revisão de fontes anterior à autorização dos commits repetiu a varredura de arquivos/histórico, a inspeção de binários e o NuGet Audit direto/transitivo, sem novos testes funcionais. A preparação efetiva da publicação depois repetiu build, unitários e JavaScript, conforme o primeiro parágrafo; SQL e navegador não foram repetidos. Nenhum binário/runtime foi identificado no conjunto público ou nos blobs Git examinados. O escopo permaneceu restrito a fontes de portfólio, sem implantação ou atualização administrativa do runtime.
 
 Consulte [SECURITY-AUDIT.md](SECURITY-AUDIT.md) para achados, limites, evidências sanitizadas e o parecer exclusivo de publicação. A [matriz](SECURITY-CHECKLIST.md) inclui também cenários não executados e não aplicáveis; eles não foram contados como aprovados. A recomendação de manutenção de xUnit v2 Legacy também permanece documentada.
 
-## Atualização de autenticação por cookie — 09/12/2026
+## Histórico: atualização de autenticação por cookie — 09/12/2026
 
-Esta seção registra a alteração mais recente; os demais registros abaixo pertencem à entrega inicial. O setup SQL e a validação anterior de F5 estão em LOCAL-DEVELOPMENT.md. Eles não homologam automaticamente a nova autenticação.
+Esta seção preserva as tentativas e impedimentos daquela etapa. As expressões de pendência abaixo descrevem o estado de 09/12, não o resultado posterior de 14/12 apresentado acima. O setup SQL e o procedimento de F5 estão em [LOCAL-DEVELOPMENT.md](LOCAL-DEVELOPMENT.md).
 
 ### Login, reload e navegação
 
@@ -38,19 +46,23 @@ Preservada a verificação de atividade/security stamp por requisição. Cookie 
 
 Compilação da solução Debug: zero avisos/erros. Cinco testes de comportamento do frontend aprovados, usando módulos reais com Fetch/timers simulados; nove módulos JavaScript passaram na checagem sintática. Esses checks não são um navegador real nem substituem a integração.
 
-### Bloqueio para concluir
+### Bloqueio observado nessa etapa
 
 Release: assembly de testes bloqueado antes da descoberta. Debug: quatro cenários de cookie reportados como falha na inicialização do fixture por Infrastructure.dll bloqueada, sem executar as assertions. Unitários: assembly bloqueado antes da descoberta. F5 no Visual Studio: FileLoadException em Infrastructure.dll antes de abrir as portas. Evento 3077 confirmou 0x800711C7 e a política [policy identifier retained only in ignored evidence].
 
-Nenhuma política do Windows foi alterada ou contornada. A liberação dos novos assemblies pelo responsável pela máquina foi solicitada. Reexecutar testes de integração e inspeção no navegador após essa liberação é requisito para concluir a homologação.
+Nenhuma política do Windows foi alterada ou contornada por essa execução. Naquela etapa foi solicitada a liberação pelo responsável e ficou pendente a reexecução. Os resultados posteriores de integração e navegador estão registrados na tabela atual; não são resultados desta tentativa impedida.
 
-## Implementação
+## Registros da entrega inicial
+
+As subseções seguintes preservam o estado inicial. Para o resultado posterior de build, migrations, testes e navegador, use a cronologia no início deste documento.
+
+### Implementação
 
 Solução com Domain, Application, Infrastructure e API; projetos xUnit unitário e integração; frontend em wwwroot com nove ES Modules, HTML e dois arquivos CSS; script SQL inicial, migration explícita e snapshot congelado; scripts de secrets, provisionamento e validação SQL. As funcionalidades e rotas estão em README e API.md.
 
 Regras principais implementadas: unicidade de patrimônio/série, associação e manutenção abertas únicas, devolução preservando histórico, restauração de status após manutenção, baixa sem movimentação posterior, colaboradores/departamentos ativos, custos não negativos, datas válidas, concorrência com rowversion, autorização individual e revogação de sessões.
 
-## Resultados observados
+### Resultados observados
 
 | Verificação | Resultado real |
 |---|---|
@@ -70,13 +82,13 @@ Regras principais implementadas: unicidade de patrimônio/série, associação e
 
 Os checks SQL confirmaram separadamente: código e série únicos; segunda associação ativa rejeitada; nova associação permitida após devolução; segunda manutenção aberta rejeitada; valores negativos rejeitados; data de conclusão anterior/nula rejeitada para manutenção encerrada; departamento relacionado não excluível; atualização com rowversion antiga afeta zero linhas.
 
-## Bloqueio ambiental
+### Bloqueio ambiental
 
 O Windows retornou FileLoadException, erro `0x800711C7`, informando que uma política de Controle de Aplicativo bloqueou binários compilados localmente. O problema ocorreu em Application, assemblies de testes, API e artefato auxiliar. O executável da API também foi bloqueado. Compilar não exige que o Windows permita executar cada assembly resultante.
 
 Não foram desabilitadas políticas, alterado antivírus, alterados bancos existentes ou instalados componentes com privilégios administrativos. Nenhuma credencial administrativa, senha inicial ou chave JWT foi gravada no repositório. Os únicos bancos criados foram os descartáveis dos checks SQL, com nomes novos e remoção limitada ao catálogo criado pela própria execução.
 
-## O que falta para declarar concluído
+### Pendências registradas na entrega inicial
 
 1. Executar em um ambiente .NET autorizado pelo responsável pela máquina, que permita os binários do projeto, sem contornar políticas por automação.
 2. Rodar build e todos os testes unitários; investigar qualquer falha de regra que apareça após o carregamento funcionar.
@@ -85,7 +97,7 @@ Não foram desabilitadas políticas, alterado antivírus, alterados bancos exist
 5. Homologar login real, lockout, expiração, alteração de senha, desativação e revogação de tokens, com usuário de execução limitado.
 6. Inspecionar dashboard e todas as telas autenticadas em desktop/celular com dados cadastrados pelo backend real, incluindo estados vazios, erro, edição e conflitos.
 
-O projeto não está declarado concluído enquanto esses itens permanecerem pendentes. O frontend não contém mocks para contornar o bloqueio.
+Na entrega inicial, esses itens impediam declarar a homologação concluída. As verificações posteriores de modelo EF, SQL e navegador estão registradas no início deste documento e na auditoria. Elas não equivalem a homologação completa de todos os layouts, dispositivos, cenários de carga ou produção. O frontend não recebeu mocks para contornar o bloqueio.
 
 ## Arquivos para revisão
 
@@ -97,4 +109,4 @@ O projeto não está declarado concluído enquanto esses itens permanecerem pend
 - `API/wwwroot/js/api.js`, `ui.js`, `pages/`: comunicação, DOM seguro e funcionalidades.
 - `tests/AssetControl.IntegrationTests/ApiWorkflowTests.cs`: critérios HTTP/SQL a executar.
 
-Consulte README para comandos, STUDY-GUIDE para ordem de estudo e PLANS.md para os critérios por fase. Os commits estão no histórico Git local; `git log --oneline` lista os identificadores reais. Os dois primeiros são `8672545` (arquitetura/regras) e `37cc5fa` (persistência/autenticação/API), seguidos por interface, testes/scripts e documentação. Nenhum commit foi enviado a um repositório remoto.
+Consulte [TESTING.md](TESTING.md) para comandos, [STUDY-GUIDE.md](STUDY-GUIDE.md) para ordem de estudo e PLANS.md para os critérios por fase. A ausência de publicação era verdadeira na entrega inicial; a publicação posterior preservou esses commits e acrescentou os commits de correção, CI e documentação. `git log --oneline` lista os identificadores reais, sem reescrita do histórico.

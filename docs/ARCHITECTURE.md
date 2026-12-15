@@ -4,12 +4,12 @@
 
 ```mermaid
 flowchart LR
- API --> Application
  API --> Infrastructure
  Infrastructure --> Application
  Application --> Domain
- Infrastructure --> Domain
 ```
+
+As setas representam somente `ProjectReference` diretas, conferidas nos quatro arquivos `.csproj`. As referências a Application/Domain usadas na API e a Domain usada em Infrastructure também são disponibilizadas transitivamente. O diagrama não representa a sequência de chamadas HTTP ou de repositories.
 
 Projetos e responsabilidades:
 
@@ -49,7 +49,7 @@ Os serviços de aplicação, repositories, contexto EF e usuário atual têm lif
 - Projeções explícitas substituem mapeamento mágico e deixam os joins visíveis.
 - `rowversion` protege atualizações simultâneas; índices únicos completam a proteção de associações/manutenções ativas.
 - Não há refresh token: a renovação exige novo login, reduzindo a superfície de armazenamento e revogação.
-- A migration inicial contém SQL capturado do modelo EF e um modelo shadow congelado. Ela precisa passar pela checagem de diferenças e aplicação em SQL Server antes da homologação. Migrations futuras podem ser geradas pelo CLI padrão; o modelo inicial não depende de classes de entidade mutáveis.
+- A migration inicial contém SQL capturado do modelo EF e um modelo shadow congelado. A checagem de diferenças passou na auditoria de 14/12/2026, e os testes de integração aplicaram migrations em SQL Server exclusivo. Repita essas verificações após mudanças no modelo. Migrations futuras podem ser geradas pelo CLI padrão; o modelo inicial não depende de classes de entidade mutáveis.
 
 ## Estender
 

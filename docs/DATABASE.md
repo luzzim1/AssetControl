@@ -34,7 +34,9 @@ Includes filtrados carregam somente associações e manutenções ativas na escr
 
 `Persistence/Migrations/20261209000000_InitialCreate.cs` aplica lotes de `InitialSchema.sql`, gerado com `dotnet ef dbcontext script`. `InitialCreate.Designer.cs` congela o modelo inicial; `AppDbContextModelSnapshot.cs` usa esse modelo como snapshot atual. Nenhuma classe de entidade de runtime é usada para construir o snapshot. Essa forma explícita foi preparada porque a varredura de tipos do scaffolder foi bloqueada pelo Windows neste host.
 
-**Atenção ao estado real:** o script SQL criou tabelas e passou pelos checks em base descartável. A validação do snapshot e a execução de `MigrateAsync` continuam bloqueadas pelo Controle de Aplicativos. Primeiro execute `has-pending-model-changes`; se houver diferenças, reconcilie o snapshot antes de aplicar em qualquer banco persistente. Não suprima o aviso de modelo pendente.
+**Estado verificado:** o bloqueio do Controle de Aplicativos pertence aos registros iniciais de 09/12/2026. Na auditoria posterior de 14/12, `has-pending-model-changes` não encontrou diferenças e os 22 testes de integração passaram com `MigrateAsync` em SQL Server exclusivo. A evidência posterior substitui a descrição do bloqueio como impedimento atual; não comprova nem pressupõe mudança de políticas do Windows. Consulte [VALIDATION.md](VALIDATION.md).
+
+Execute novamente `has-pending-model-changes` antes de aplicar alterações futuras. Se houver diferenças, reconcilie o snapshot antes de usar um banco persistente. Não suprima o aviso de modelo pendente.
 
 ```powershell
 dotnet tool restore
